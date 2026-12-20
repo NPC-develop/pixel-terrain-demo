@@ -2,12 +2,12 @@
 <html lang="zh">
 <head>
 <meta charset="utf-8">
-<title>Mining Demo — Pixel Terrain Pack v2</title>
+<title>Mining Demo — Pixel Terrain Pack v3</title>
 <style>
   html,body{margin:0;height:100%;background:#140C1C;color:#DEEED6;
     font:14px/1.5 "Segoe UI",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;flex-direction:column}
   canvas{width:768px;height:512px;image-rendering:pixelated;image-rendering:crisp-edges;background:#346524;
-    box-shadow:0 0 0 2px #442434,0 12px 40px rgba(0,0,0,.6)}
+    box-shadow:0 0 0 2px #442434,0 12px 40px rgba(0,0,0,.7)}
   .bar{margin-top:10px;display:flex;gap:18px;align-items:center;opacity:.9}
   kbd{background:#442434;border:1px solid #854C30;border-radius:3px;padding:0 5px;font-size:12px}
   #msg{color:#DAD45E;min-height:20px}
@@ -21,18 +21,18 @@
 </div>
 <div id="msg"></div>
 <script>
-const A = {"grass": ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAQ0lEQVR42mPIXaXznxLMQDUDTFJVaG8AuhoQH6cXbl2Jo3MYUM0AUgOT+gaQEqh4YwEkSYxrGEiNe/obQCgcBj4dAABcSj4yaoTaXgAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAQ0lEQVR42mPIXaXznxLMQDUDTFJVaG8AuhoQH6cXbl2Jo3MYUM0AUgOT+gaQEqh4YwEkSYxrGEiNe/obQCgcBj4dAABcSj4yaoTaXgAAAABJRU5ErkJggg=="], "stone_blob": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACXklEQVR42u1bPU5DMQz2YRgZOQVDdxYkBsYODIyMHKEHYOUYjAxMTFwG9CqCrCh+8U/yEvM8RGqrZzv+6iT+vqZwfL383vOAAOD3xdX9hcmRV3sRAPkz+L1Xe3IJfH3emr4RL/axBwQAAzej5dm1dS3xoR1DAEjBD9eH88BASOMnH9oBlk1FMtlkjxN/fLg7DwyENH7ykY/n08ufbxwjfw4k5akpzfyz0iQwELgSOPFryafX1ICtGpRa8iUQOPHX/ORVMAwAbvJUJWgAwL5MFWBtTqTJU5VAxZf6NQGgrYBWAGgqQAxAy2NQm7wEhK4VwEnAuz1YS3hWALjVV6XDXABK9pIEWts3A6DmbEYAJHsPWw+gnK7ZW0pYay/deMF6pM20B2hOHdCe6ynQDABouk1TH4ADWvuAGl+v0dkSu9ysEaI2rhyAhZRQrIyTYA2gWpJr8bvqAXiC0m9pmTDuBN3qAZrSxJPXtMLT6AGW9clRiabXA2YgQ0P1gNYAuNMDXNLh3ekBPSfgwR56SlKjAeD4CAAkRiXRwaLx97bP/RTvB1APc4+82Sug5gs0Ze8RAMofSNpO7wCUlgP0/nm6RmdH9AF4btD7gkINoC0AoPSA7vcDQg8IPSD0gNADQg8IPcCxHrCHEQAEAP8wqePb+z4BuHn6IEcsgQCAAMB63dxyzltHi9hg/cMBh/Cs/T6v4fOYKFn0gGb3A0rUl8vHpXw+V5mm0gPwjRAuH5fw+VJrPJ0egJcEh49z+TzFC6xHYhc9IJfCrBvdGimaVg+wMsFS2bvSA3oAEHpABwB+AD3yeK7+YeSfAAAAAElFTkSuQmCC", "water_blob": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACpUlEQVR42u2bPVIDMQyFdRhKCopchoaOMkfgQhyDkoKKisvAkMkyi2Pr71laO9nCMzCzsq1vZa/07NDx9f77lhvtAM5/HJ7voI5mtTcBKJ9Z/z+rfXMJfH0+QW9kFvt9D9gBbLgZ/T7LrWtLH962CYA/x9/eT20Nwjz+uQ9vI2RTsUx2sV87/vjycWprENbxlz68jSzh6QnNC2CF8y0I2vHDAPReEovz0oTKSJDGnwKA1vkaBGn8h8MRahSdnLTCvpwItxy48VMBuJeA4HwLgib6ugPo+Rlshb4GgBZCaARoHEDf/tb2hIZwtgPa8bXRJ5bD0ibG2VsAaO2142v3HpUewE0kAwAHAd171HpAq1POHlkCa3suh/BEjfszWM3jE/YADgLivCsPKCFkAqiB0GabXfOAf+WsMQ8oJyDV61I5q1kmYYlQc+OyRIDCQQkQV1d0S4U9eoAGQK0GuHjDTj0AygS76QEGADUQnnK4azGEQvAA0KpEawBh1WA0ACkKptYDvKVwqxqcTg+wABimHI7WA6QJpQPo/QZms6eektRoADV9kEWU5Cag2cQyAFj7IMvEa6KD5TPWstdOXmPPRUH1fkDrYe0nD01koiNA6os8YS8BsKSyUV8BLQRCnC8BcMXMCABqy4Gij6elcjYyD9AsT4q+oCABik6EpDPIFD2Ak7S0AFrja7K9be8HCKJmZiqcfjzu0euyaoEhAAxRDGXrAcgR+VXoARZNYNcDsvWAW2w7gB3AFTpVS7GbANCLhujBBJrIaFPecAAZMCLGCgHQG0TkGIReN0ePp9FyFgaA/uAAvaCAChppqTCnByBXVBBJKxSARw/wFD+oqBkeAVtAsMja6MYZogd4qkDv8daweoCnEvTogsPqAd4osJ4v7noACOAHD8Y6TAcL7lgAAAAASUVORK5CYII=", "stone_center": ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAO0lEQVR42mMoLUz8TwlmGDVgxBjQOnUhGJNkAEyDn5cfnIaxCRqArBmXzQRdgKwZm81EhwE+zcMkHQAAYLdGMM3i27QAAAAASUVORK5CYII=", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAIUlEQVR42mMoLUz8TwlmGDUAtwF+Xn4DbMBoLIwaQAoGAMB8RV2PUhFMAAAAAElFTkSuQmCC", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAOUlEQVR42mMoLUz8D8J+Xn7/YWxSMAMlmuEGUIJHDcBjALExg9cFxBhC0AuEDCEqDPAZMpoOqGAAAAmzQ9nk5baVAAAAAElFTkSuQmCC"], "water_anim": ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAALUlEQVR42mMwMMn9TwlmGDwG5B46RRKGGxBZe+4/JZhyA4ZRLAycAaOxQLkBAEOeBY/tVkG2AAAAAElFTkSuQmCC", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAKklEQVR42mMwMMn9TwlmGDUAYUDuoVMkYbgBkbXn/lOCKTdgNBpHAxGIAXiGBY9gzoR6AAAAAElFTkSuQmCC", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAALUlEQVR42mMwMMn9TwlmGDVgMBmQe+gUSRhuQGTtuf+UYMoNoDgMBt4FQ98AAGA3BY8f8LSpAAAAAElFTkSuQmCC", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAALElEQVR42mMwMMn9TwlmGDUAYUDuoVMkYbgBkbXn/lOCKTdgNBqpYMDQjwUAHykFjwfiGPAAAAAASUVORK5CYII="], "ore": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAYUlEQVR42mNgGJRAhEfmPzZMtMbSwkSsGK9B+DRiMwivAbeuxIExLj7RBsA0IbP9vPwwDcDmfGyuIMkAbAYSbQC67TAM0ozVAEKBSLIBuDTiNQBmCLpiojUTSsZEJ2e6AwBOCQ7EH5ktWwAAAABJRU5ErkJggg==", "rock": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAATUlEQVR42mNgGL5AhEfmPzImWWNpYSIKJsogbBqxGUS2ZryGEGOAn5cfGGMYQIrmgTEAWTNWA/AZQpRmmAHoirFhvGkBPfVhw4MvzwAAyG7b1eoMv9oAAAAASUVORK5CYII=", "rock_big": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAyklEQVR42u2XuQ2AMAwAGYCSkoko2IERKBiGFRiHhUApIkWRE8dvKLBkEYHgLp+BYfjjD6OYxvlxB6Z57NuTnzMFByCW6iKtYEikG1xFQgoXS5QE1mUFj24CFHi4zhLQGP4Ajyna51I4OgIaQAjcJKC10kvwqsCn4Pd1gm0umNzzcEMEp21ur1nDzpUgFR9s3tMHYkWGVXw0F15tWkABL7i7RLe937X41Pa/efkVwSUSGJj87qdIqMMphckMjn0PtEBN/gHyzGEc6Au5GsF9LcNgPwAAAABJRU5ErkJggg==", "tree": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA10lEQVR42mNgGGpAhEfmPyFMU0tzV+kQxFR1DDZL7727RpQYzDEU+Rqf4cRikkMD3deUOoDk0CA2rmniAJAiavkYGZukqoAxQUcQ8j0ljiPoAFoFPdGOGJIOgEUJMVFDMB3QKgRgFuN1AC2DH90BVHEEqbmBoOXElgHkZkOiHTBgwU8LR5BsObUcgc1ioi2nxAG4LCbZAeQ4gqqWk+IIQhaTbTkhRxBjMcWWY2uekeJrqreQkVu7rT4GcOyiYgLGNG2aozsElwPo1jkZdcDIdQAxuWBI9Y4B6vadsnNcCGsAAAAASUVORK5CYII=", "bush": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAUUlEQVR42mNgGJRAhEfmPzZMtObcVTpYMUFD8GkmaAgxmvEaQpEBpGgGYZNUFVRDSDEApHngDIBpxjCAGEPwaoYZgKwIF8abmHAlYbKSNN0AACcOBe68ydxUAAAAAElFTkSuQmCC", "mushroom": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAUUlEQVR42mNgGJ5AhEfmPzZMtOYLbh5YMUFDkDXfe3eNNEPQNeMyAKch+JxOkiuIwUQH5qVVM8FeIVrT4DEA5ldkA8jyOzIGiZFkCNmhTyoAAE27t1UuRjxoAAAAAElFTkSuQmCC", "torch": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAUElEQVR42mNgGLTgUq3OfxgmS/OtK3FwTJIhyJrvvbsGxiQZAjMApplkAyj2AlUCUYRH5n+rjwEYg9gjzQCQBnQDSDIEWTNZroDZiI5plukAGPGK56c4bfAAAAAASUVORK5CYII=", "flowers": ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAR0lEQVR42mNgGL5AhEfmPzImWfMFNw8UTLQhyJpvXYkDY5IModgAir2AbIhJqgrpGqliQO4qHbBmEE22ZpgLKEpIAxcGdAUA6jVevqxhttEAAAAASUVORK5CYII=", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAARklEQVR42mNgGL5AhEfmPzImWfOtK3EomGhDkDVfqtUBY5IModgAir2AbIhJqgrpGqlmAAzkrtIBGwSiyXYFRZoHPgxoDgA8FWWemb/UgwAAAABJRU5ErkJggg=="], "player": {"down": {"idle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAYCAYAAADzoH0MAAAAh0lEQVR42mNgQAMiPDL/8WEGfACkwEXFBC/GaQgxmvEagmzApVUzsWKiDMClGdkQ2hsAC3FkjchitHEBzBBcGg1McnHbjmxAZO05rBhkAAjjtR2XZoKGIAcOIQOwBuTAG4CcC4kxgOyAxBsLyIb4efmBMTIbxmcgBIaJAa0+BmCMzIbxh6EBANuu/qQuuqYAAAAAAElFTkSuQmCC", "walk": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAYCAYAAABKtPtEAAABCElEQVR42u2YvQ3CMBCFPQAlJSUDpMgIVAilZwhGoGQIVmAYChYCuXBkGf/evYttyZausfXed/dkp4hSztrvDt9YqcjS56fjHK0cj2p8jkGOFuEhxuca2PrP6+mtXH0NPmyAkNb2kAyQyocN0Kse2oD5YNk6e086AAq/+wGq3wDjEdJN8y2cfgN8iIE+u97f3tJ6XSl9TT7LIKZFeIjzOQb220zpQ++4Kp9r0Lt+BIC6wrl6qSdE5WMMMt5x6iNWkw8x0GfLeVnLNOvuSfHdPkrY3iFKDbgBcPkjgBFAAwE8LtNaJgB3b4sADKuE/TcEpXlEAFT+CKDVAEr/7CICoIQPa4Cztub/AFzm7c4ReU01AAAAAElFTkSuQmCC"}, "up": {"idle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAYCAYAAADzoH0MAAAAdElEQVR42mNgQAMiPDL/8WEGfACkwEXFBC/GaQgxmvEaMmoAFQwgZMilVTPBGG9aAElG1p7Dig1McsEYr+24NBM0BCQAcx4hA5DVDiIDkHMhMQaQHZB4YwHZED8vPzBGZsP4DITAMDGg1ccAjJHZMP4wNAAAp87FB73J4ukAAAAASUVORK5CYII=", "walk": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAYCAYAAABKtPtEAAAA50lEQVR42mNgQAMiPDL/8WEGPAAk76JighcTY8aA2U+JAcTopYYZNLOfUgOGuv7RABgNgNEAGA0Ampbil1bNBOOBqkUI2U8VA0BykbXnsGIDk1wwJqR/IO2nyAB8eqlhBs3tp8QAEB8WO4T0I6sdNPZTasBQ1z8aANRKwsTqp1UWItd+6hhARD4mVIgNpP1UMQAk5+flB8cwx6KL0cp+dHeQYjdWT5BqAKUBQKn9owEwGgCDIABafQzgGBYA6GL0CACYXaTYjeEJchxPjQAg1/7RABisAUDqyC41AoCcwKeaAygB9LYfAKVrB1pD5CsyAAAAAElFTkSuQmCC"}, "left": {"idle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAYCAYAAADzoH0MAAAAgElEQVR42mNgQAMiPDL/8WEGfACkwEXFBC/GaQgxmvEagmzApVUzsWKiDMClGdkQnAaAMEUGUOwCmhpgYJILpvGmBZBkZO05nBhkCN50gE8zzACshsBCn2wXUGwAcjog2wCKA5EqBiAb5OflB8elhYlgTJTmYWRAq48BBh6mBgAAwtftVtwk9EcAAAAASUVORK5CYII=", "walk": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAYCAYAAABKtPtEAAABCElEQVR42mNgQAMiPDL/8WEGPAAk76JighcTY8aA2U+JAcTopYYZNLOfUgOQ9V9aNRMrJlb/QNhPNQ/g0otsBi0DkFz7qeIBEKY0AAbK/iHvgUGRAoayfpo7wMAkF0wTKsUHyn7KDYCaEVl7DicGmUFuANDafqp4AJ9emH5KzKCp/ZQYACu8BsoDFNtPqQFDXT/VYnDAPECh/dQxgAp5eCDtp4oBQ10/VRzg5+UHxyCx0sLE/yBMqCtLFQ/gcAfMDcS6A6cBxPTHKQkASu0fDYDRABgEAdDqYwDHIDEYm94BgOwOZEx0AJCjmZoBQLbjRwNgAAMA2cPoAcBAAqA0ACgGA+0AetoPAKXKof4lNy8pAAAAAElFTkSuQmCC"}, "right": {"idle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAYCAYAAADzoH0MAAAAd0lEQVR42mNgQAMiPDL/8WEGfACkwEXFBC/GaQgxmvEagmzApVUzsWKiDMClGdkQigzAGZh0cwHBmAApMjDJJd8AkObI2nM4MUHNhAwgyhB8mkHyA2sAxV7AmyMpNgDZID8vPzguLUwEY6I0DyMDWn0MMPAwNQAA3CXpwGUwrsEAAAAASUVORK5CYII=", "walk": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAYCAYAAABKtPtEAAABCklEQVR42mNgQAMiPDL/8WEGPAAk76JighcTY8aA2U+JAcTopYYZNLOfUgOQ9V9aNRMrJlb/QNhPNQ/g0otsBi0DkFz7qeYBQvpx5eWBtn/Ie2DIpIDBqp9yA6BmgNQYmOTS3wMU2k8VA0DiIL2RtedwYnz18EDbT5EBML2E9BNjxoDYTy8PgORxZYGBtJ8qBgx1/XRxAC1jkFL76eIBQoXgQNpPFw8MZv1UcYCflx8cg8RKCxP/gzChrixVPIDDHTA3EOsOnAYQ0x+nJAAotX80AEYDYBAEQKuPARyDxGBsegcAsjuQMdEBQI5magYA2Y4fDYABDABkD6MHAAMJgNIAoBgMtAPoaT8AY4STpspxACIAAAAASUVORK5CYII="}}};
+const A = {"grass": ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAQ0lEQVR42mPIXaXznxLMQDUDTFJVaG8AuhoQH6cXbl2Jo3MYUM0AUgOT+gaQEqh4YwEkSYxrGEiNe/obQCgcBj4dAABcSj4yaoTaXgAAAABJRU5ErkJggg=="], "stone_blob": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACXklEQVR42u1bPU5DMQz2YRgZOQVDdxYkBsYODIyMHKEHYOUYjAxMTFwG9CqCrCh+8U/yEvM8RGqrZzv+6iT+vqZwfL383vOAAOD3xdX9hcmRV3sRAPkz+L1Xe3IJfH3emr4RL/axBwQAAzej5dm1dS3xoR1DAEjBD9eH88BASOMnH9oBlk1FMtlkjxN/fLg7DwyENH7ykY/n08ufbxwjfw4k5akpzfyz0iQwELgSOPFryafX1ICtGpRa8iUQOPHX/ORVMAwAbvJUJWgAwL5MFWBtTqTJU5VAxZf6NQGgrYBWAGgqQAxAy2NQm7wEhK4VwEnAuz1YS3hWALjVV6XDXABK9pIEWts3A6DmbEYAJHsPWw+gnK7ZW0pYay/deMF6pM20B2hOHdCe6ynQDABouk1TH4ADWvuAGl+v0dkSu9ysEaI2rhyAhZRQrIyTYA2gWpJr8bvqAXiC0m9pmTDuBN3qAZrSxJPXtMLT6AGW9clRiabXA2YgQ0P1gNYAuNMDXNLh3ekBPSfgwR56SlKjAeD4CAAkRiXRwaLx97bP/RTvB1APc4+82Sug5gs0Ze8RAMofSNpO7wCUlgP0/nm6RmdH9AF4btD7gkINoC0AoPSA7vcDQg8IPSD0gNADQg8IPcCxHrCHEQAEAP8wqePb+z4BuHn6IEcsgQCAAMB63dxyzltHi9hg/cMBh/Cs/T6v4fOYKFn0gGb3A0rUl8vHpXw+V5mm0gPwjRAuH5fw+VJrPJ0egJcEh49z+TzFC6xHYhc9IJfCrBvdGimaVg+wMsFS2bvSA3oAEHpABwB+AD3yeK7+YeSfAAAAAElFTkSuQmCC", "water_blob": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACpUlEQVR42u2bPVIDMQyFdRhKCopchoaOMkfgQhyDkoKKisvAkMkyi2Pr71laO9nCMzCzsq1vZa/07NDx9f77lhvtAM5/HJ7voI5mtTcBKJ9Z/z+rfXMJfH0+QW9kFvt9D9gBbLgZ/T7LrWtLH962CYA/x9/eT20Nwjz+uQ9vI2RTsUx2sV87/vjycWprENbxlz68jSzh6QnNC2CF8y0I2vHDAPReEovz0oTKSJDGnwKA1vkaBGn8h8MRahSdnLTCvpwItxy48VMBuJeA4HwLgib6ugPo+Rlshb4GgBZCaARoHEDf/tb2hIZwtgPa8bXRJ5bD0ibG2VsAaO2142v3HpUewE0kAwAHAd171HpAq1POHlkCa3suh/BEjfszWM3jE/YADgLivCsPKCFkAqiB0GabXfOAf+WsMQ8oJyDV61I5q1kmYYlQc+OyRIDCQQkQV1d0S4U9eoAGQK0GuHjDTj0AygS76QEGADUQnnK4azGEQvAA0KpEawBh1WA0ACkKptYDvKVwqxqcTg+wABimHI7WA6QJpQPo/QZms6eektRoADV9kEWU5Cag2cQyAFj7IMvEa6KD5TPWstdOXmPPRUH1fkDrYe0nD01koiNA6os8YS8BsKSyUV8BLQRCnC8BcMXMCABqy4Gij6elcjYyD9AsT4q+oCABik6EpDPIFD2Ak7S0AFrja7K9be8HCKJmZiqcfjzu0euyaoEhAAxRDGXrAcgR+VXoARZNYNcDsvWAW2w7gB3AFTpVS7GbANCLhujBBJrIaFPecAAZMCLGCgHQG0TkGIReN0ePp9FyFgaA/uAAvaCAChppqTCnByBXVBBJKxSARw/wFD+oqBkeAVtAsMja6MYZogd4qkDv8daweoCnEvTogsPqAd4osJ4v7noACOAHD8Y6TAcL7lgAAAAASUVORK5CYII=", "stone_center": ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAO0lEQVR42mMoLUz8TwlmGDVgxBjQOnUhGJNkAEyDn5cfnIaxCRqArBmXzQRdgKwZm81EhwE+zcMkHQAAYLdGMM3i27QAAAAASUVORK5CYII=", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAIUlEQVR42mMoLUz8TwlmGDUAtwF+Xn4DbMBoLIwaQAoGAMB8RV2PUhFMAAAAAElFTkSuQmCC", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAOUlEQVR42mMoLUz8D8J+Xn7/YWxSMAMlmuEGUIJHDcBjALExg9cFxBhC0AuEDCEqDPAZMpoOqGAAAAmzQ9nk5baVAAAAAElFTkSuQmCC"], "water_anim": ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAALUlEQVR42mMwMMn9TwlmGDwG5B46RRKGGxBZe+4/JZhyA4ZRLAycAaOxQLkBAEOeBY/tVkG2AAAAAElFTkSuQmCC", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAKklEQVR42mMwMMn9TwlmGDUAYUDuoVMkYbgBkbXn/lOCKTdgNBpHAxGIAXiGBY9gzoR6AAAAAElFTkSuQmCC", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAALUlEQVR42mMwMMn9TwlmGDVgMBmQe+gUSRhuQGTtuf+UYMoNoDgMBt4FQ98AAGA3BY8f8LSpAAAAAElFTkSuQmCC", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAALElEQVR42mMwMMn9TwlmGDUAYUDuoVMkYbgBkbXn/lOCKTdgNBqpYMDQjwUAHykFjwfiGPAAAAAASUVORK5CYII="], "ore": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAYUlEQVR42mNgGJRAhEfmPzZMtMbSwkSsGK9B+DRiMwivAbeuxIExLj7RBsA0IbP9vPwwDcDmfGyuIMkAbAYSbQC67TAM0ozVAEKBSLIBuDTiNQBmCLpiojUTSsZEJ2e6AwBOCQ7EH5ktWwAAAABJRU5ErkJggg==", "rock": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAATUlEQVR42mNgGL5AhEfmPzImWWNpYSIKJsogbBqxGUS2ZryGEGOAn5cfGGMYQIrmgTEAWTNWA/AZQpRmmAHoirFhvGkBPfVhw4MvzwAAyG7b1eoMv9oAAAAASUVORK5CYII=", "rock_big": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAyklEQVR42u2XuQ2AMAwAGYCSkoko2IERKBiGFRiHhUApIkWRE8dvKLBkEYHgLp+BYfjjD6OYxvlxB6Z57NuTnzMFByCW6iKtYEikG1xFQgoXS5QE1mUFj24CFHi4zhLQGP4Ajyna51I4OgIaQAjcJKC10kvwqsCn4Pd1gm0umNzzcEMEp21ur1nDzpUgFR9s3tMHYkWGVXw0F15tWkABL7i7RLe937X41Pa/efkVwSUSGJj87qdIqMMphckMjn0PtEBN/gHyzGEc6Au5GsF9LcNgPwAAAABJRU5ErkJggg==", "tree": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA10lEQVR42mNgGGpAhEfmPyFMU0tzV+kQxFR1DDZL7727RpQYzDEU+Rqf4cRikkMD3deUOoDk0CA2rmniAJAiavkYGZukqoAxQUcQ8j0ljiPoAFoFPdGOGJIOgEUJMVFDMB3QKgRgFuN1AC2DH90BVHEEqbmBoOXElgHkZkOiHTBgwU8LR5BsObUcgc1ioi2nxAG4LCbZAeQ4gqqWk+IIQhaTbTkhRxBjMcWWY2uekeJrqreQkVu7rT4GcOyiYgLGNG2aozsElwPo1jkZdcDIdQAxuWBI9Y4B6vadsnNcCGsAAAAASUVORK5CYII=", "bush": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAUUlEQVR42mNgGJRAhEfmPzZMtObcVTpYMUFD8GkmaAgxmvEaQpEBpGgGYZNUFVRDSDEApHngDIBpxjCAGEPwaoYZgKwIF8abmHAlYbKSNN0AACcOBe68ydxUAAAAAElFTkSuQmCC", "mushroom": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAUUlEQVR42mNgGJ5AhEfmPzZMtOYLbh5YMUFDkDXfe3eNNEPQNeMyAKch+JxOkiuIwUQH5qVVM8FeIVrT4DEA5ldkA8jyOzIGiZFkCNmhTyoAAE27t1UuRjxoAAAAAElFTkSuQmCC", "torch": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAUElEQVR42mNgGLTgUq3OfxgmS/OtK3FwTJIhyJrvvbsGxiQZAjMApplkAyj2AlUCUYRH5n+rjwEYg9gjzQCQBnQDSDIEWTNZroDZiI5plukAGPGK56c4bfAAAAAASUVORK5CYII=", "flowers": ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAR0lEQVR42mNgGL5AhEfmPzImWfMFNw8UTLQhyJpvXYkDY5IModgAir2AbIhJqgrpGqliQO4qHbBmEE22ZpgLKEpIAxcGdAUA6jVevqxhttEAAAAASUVORK5CYII=", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAARklEQVR42mNgGL5AhEfmPzImWfOtK3EomGhDkDVfqtUBY5IModgAir2AbIhJqgrpGqlmAAzkrtIBGwSiyXYFRZoHPgxoDgA8FWWemb/UgwAAAABJRU5ErkJggg=="], "house": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAqUlEQVR42mO44ObxfyAxAwjAOLeuxNHfchigtyMYsAF6OYIBH6C1IxiIAbRyBAMpgNqOYCAHUMsRDJQASh3BQA3gomLynxzMQE1AF8tFeGT+0wPjdUSrjwE4vmmBQWYTDIVRByA7wMAk93/uoVNgDGKTYhk2vSQ7AGYADJPiAGx6h54DBjwKRnPBoHUArvJ/1AED4gBk/mgUjDqAag4ghHE5gBi9g65NCAAn5UmCJNlTtAAAAABJRU5ErkJggg==", "slime": ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAU0lEQVR42mNgGJ7g3rtr/7FhijQTNISQRoIG5a7S+U8KxqsZZIMIjwxBMZwGgBSiK8YmRrbziTbAJFUFjMkKB5ICEQRgthGLcaYHsjUSYwhN8g0AWtI7qtr5ZhoAAAAASUVORK5CYII=", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAUElEQVR42mNgGAV4wb131/6DMFmacGGcGnNX6fwnBeM1AGSTCI/Mf3xieG0HKUQ3AJsY2c4nyhUgbJKqAsYkhwFZgQgDMFtxYZLSBFma6A4AOgzcwzW+yMcAAAAASUVORK5CYII="], "bat": ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAY0lEQVR42mNgGBTAwCT3P0V6QBxSDMFQDxMgxhCsapEFXVRMcBoCksMwAFkAZgA+jNUAZINgCrHZjmwAXC+yX5ANuODmARcHsZENQIkJ9IAj5AKMqMQW8rj8jzUtUGzAKGAAAN4dhaHKPq2kAAAAAElFTkSuQmCC", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAOklEQVR42mNgGAUYwEXF5D85ciiKsCnEJY7TAFwYp0YDk9z/IEwVA0D8C24ecMUgNtEGkBo2o2AwAADoRzr0x61fvAAAAABJRU5ErkJggg=="], "pickup_ore": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAANklEQVR42mNgGHSgtDDxPzZMkuZLtTqkG4KsCJdBJBsAwn5efuQZgM0bZAcgzBW0j4VRMFQBABh5dhMuADyGAAAAAElFTkSuQmCC", "pickup_wood": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAKUlEQVR42mNgGFSg1cfgPzEYp2YXFRO4JIgNUwxj49Q8OAwYBaNgQAEAH306dJYGhzAAAAAASUVORK5CYII=", "pickup_herb": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAL0lEQVR42mNgGJQgd5XOfxAmWzM2NkmayTYEm2KSXWGSqkK+/6liAEUxMAqGKgAAsugg09aGU+MAAAAASUVORK5CYII=", "icon_heart": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAWUlEQVR42mNgoCYQ4ZH5D8OkyMEV3Ht3DY6RFYLYF9w84BjDEGTN6ArRNWM1BGYANoW4MIYBpGjG6Q2yNVPFAGINwamZGEMIasZnCNGasRlCsmb05MswvAEACmPsCTKILpAAAAAASUVORK5CYII=", "icon_gem": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAW0lEQVR42mNgGJRAhEfmPzZMtOZ7766Bce6hUyiYoCEwzegaiTIEJIFPIwxH1p7DbghVDABJkm0AMYbg1YxsADZDYOJExQS6IURrxmYIyZqxGUKyZvQkzTCoAQAkk/OMTcwlUwAAAABJRU5ErkJggg==", "player": {"down": {"idle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAYCAYAAADzoH0MAAAAh0lEQVR42mNgQAMiPDL/8WEGfACkwEXFBC/GaQgxmvEagmzApVUzsWKiDMClGdkQ2hsAC3FkjchitHEBzBBcGg1McnHbjmxAZO05rBhkAAjjtR2XZoKGIAcOIQOwBuTAG4CcC4kxgOyAxBsLyIb4efmBMTIbxmcgBIaJAa0+BmCMzIbxh6EBANuu/qQuuqYAAAAAAElFTkSuQmCC", "walk": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAYCAYAAABKtPtEAAABCElEQVR42u2YvQ3CMBCFPQAlJSUDpMgIVAilZwhGoGQIVmAYChYCuXBkGf/evYttyZausfXed/dkp4hSztrvDt9YqcjS56fjHK0cj2p8jkGOFuEhxuca2PrP6+mtXH0NPmyAkNb2kAyQyocN0Kse2oD5YNk6e086AAq/+wGq3wDjEdJN8y2cfgN8iIE+u97f3tJ6XSl9TT7LIKZFeIjzOQb220zpQ++4Kp9r0Lt+BIC6wrl6qSdE5WMMMt5x6iNWkw8x0GfLeVnLNOvuSfHdPkrY3iFKDbgBcPkjgBFAAwE8LtNaJgB3b4sADKuE/TcEpXlEAFT+CKDVAEr/7CICoIQPa4Cztub/AFzm7c4ReU01AAAAAElFTkSuQmCC"}, "up": {"idle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAYCAYAAADzoH0MAAAAdElEQVR42mNgQAMiPDL/8WEGfACkwEXFBC/GaQgxmvEaMmoAFQwgZMilVTPBGG9aAElG1p7Dig1McsEYr+24NBM0BCQAcx4hA5DVDiIDkHMhMQaQHZB4YwHZED8vPzBGZsP4DITAMDGg1ccAjJHZMP4wNAAAp87FB73J4ukAAAAASUVORK5CYII=", "walk": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAYCAYAAABKtPtEAAAA50lEQVR42mNgQAMiPDL/8WEGPAAk76JighcTY8aA2U+JAcTopYYZNLOfUgOGuv7RABgNgNEAGA0Ampbil1bNBOOBqkUI2U8VA0BykbXnsGIDk1wwJqR/IO2nyAB8eqlhBs3tp8QAEB8WO4T0I6sdNPZTasBQ1z8aANRKwsTqp1UWItd+6hhARD4mVIgNpP1UMQAk5+flB8cwx6KL0cp+dHeQYjdWT5BqAKUBQKn9owEwGgCDIABafQzgGBYA6GL0CACYXaTYjeEJchxPjQAg1/7RABisAUDqyC41AoCcwKeaAygB9LYfAKVrB1pD5CsyAAAAAElFTkSuQmCC"}, "left": {"idle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAYCAYAAADzoH0MAAAAgElEQVR42mNgQAMiPDL/8WEGfACkwEXFBC/GaQgxmvEagmzApVUzsWKiDMClGdkQnAaAMEUGUOwCmhpgYJILpvGmBZBkZO05nBhkCN50gE8zzACshsBCn2wXUGwAcjog2wCKA5EqBiAb5OflB8elhYlgTJTmYWRAq48BBh6mBgAAwtftVtwk9EcAAAAASUVORK5CYII=", "walk": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAYCAYAAABKtPtEAAABCElEQVR42mNgQAMiPDL/8WEGPAAk76JighcTY8aA2U+JAcTopYYZNLOfUgOQ9V9aNRMrJlb/QNhPNQ/g0otsBi0DkFz7qeIBEKY0AAbK/iHvgUGRAoayfpo7wMAkF0wTKsUHyn7KDYCaEVl7DicGmUFuANDafqp4AJ9emH5KzKCp/ZQYACu8BsoDFNtPqQFDXT/VYnDAPECh/dQxgAp5eCDtp4oBQ10/VRzg5+UHxyCx0sLE/yBMqCtLFQ/gcAfMDcS6A6cBxPTHKQkASu0fDYDRABgEAdDqYwDHIDEYm94BgOwOZEx0AJCjmZoBQLbjRwNgAAMA2cPoAcBAAqA0ACgGA+0AetoPAKXKof4lNy8pAAAAAElFTkSuQmCC"}, "right": {"idle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAYCAYAAADzoH0MAAAAd0lEQVR42mNgQAMiPDL/8WEGfACkwEXFBC/GaQgxmvEagmzApVUzsWKiDMClGdkQigzAGZh0cwHBmAApMjDJJd8AkObI2nM4MUHNhAwgyhB8mkHyA2sAxV7AmyMpNgDZID8vPzguLUwEY6I0DyMDWn0MMPAwNQAA3CXpwGUwrsEAAAAASUVORK5CYII=", "walk": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAYCAYAAABKtPtEAAABCklEQVR42mNgQAMiPDL/8WEGPAAk76JighcTY8aA2U+JAcTopYYZNLOfUgOQ9V9aNRMrJlb/QNhPNQ/g0otsBi0DkFz7qeYBQvpx5eWBtn/Ie2DIpIDBqp9yA6BmgNQYmOTS3wMU2k8VA0DiIL2RtedwYnz18EDbT5EBML2E9BNjxoDYTy8PgORxZYGBtJ8qBgx1/XRxAC1jkFL76eIBQoXgQNpPFw8MZv1UcYCflx8cg8RKCxP/gzChrixVPIDDHTA3EOsOnAYQ0x+nJAAotX80AEYDYBAEQKuPARyDxGBsegcAsjuQMdEBQI5magYA2Y4fDYABDABkD6MHAAMJgNIAoBgMtAPoaT8AY4STpspxACIAAAAASUVORK5CYII="}}};
 const TS = 16, GW = 24, GH = 16, SW = GW * TS, SH = GH * TS;
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const hud = document.getElementById('hud'), msgEl = document.getElementById('msg');
 ctx.imageSmoothingEnabled = false;
 
-const img = {};
 function load(src) { return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = src; }); }
 
 const W = { grass: [], stone_blob: null, water_blob: null, stone_center: [],
             water_anim: [], ore: null, rock: null, rock_big: null, tree: null,
-            bush: null, mushroom: null, torch: null, flowers: [], player: {} };
+            bush: null, mushroom: null, torch: null, flowers: [], player: {},
+            house: null, slime: [], bat: [], pickup: {}, icon_heart: null, icon_gem: null };
 
 async function boot() {
   W.grass = await Promise.all(A.grass.map(load));
@@ -40,8 +40,11 @@ async function boot() {
   W.water_blob = await load(A.water_blob);
   W.stone_center = await Promise.all(A.stone_center.map(load));
   W.water_anim = await Promise.all(A.water_anim.map(load));
-  for (const k of ['ore','rock','rock_big','tree','bush','mushroom','torch']) W[k] = await load(A[k]);
+  for (const k of ['ore','rock','rock_big','tree','bush','mushroom','torch','house','icon_heart','icon_gem']) W[k] = await load(A[k]);
   W.flowers = await Promise.all(A.flowers.map(load));
+  W.slime = await Promise.all(A.slime.map(load));
+  W.bat = await Promise.all(A.bat.map(load));
+  for (const k of ['ore','wood','herb']) W.pickup[k] = await load(A['pickup_' + k]);
   for (const d of ['down','up','left','right']) {
     W.player[d] = { idle: await load(A.player[d].idle), walk: await load(A.player[d].walk) };
   }
@@ -51,38 +54,40 @@ async function boot() {
   requestAnimationFrame(loop);
 }
 
-// ---- 地图：0=草 1=石头 2=矿脉 3=水 ----
+// ---- 地图：0=草 1=石头 2=矿脉 3=水 4=建筑 ----
 let map, decor, oreTotal, oreGot, player, keys = {}, last = 0, elapsed = 0;
+let mobs = [], pickups = [], flies = [];
 
 function rng(seed) { let s = seed >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
-
 function d2(x, y, cx, cy) { const dx = x - cx, dy = y - cy; return Math.sqrt(dx * dx + dy * dy); }
 
 function reset() {
-  map = []; decor = [];
+  map = []; decor = []; mobs = []; pickups = [];
   for (let y = 0; y < GH; y++) {
     map.push([]);
     for (let x = 0; x < GW; x++) {
-      const ds = d2(x, y, 6.2, 3.8);          // 石头山（左上）
-      const dw = d2(x, y, 17.2, 11.2);        // 湖（右下）
+      const ds = d2(x, y, 9.2, 3.8);          // 石头山
+      const dw = d2(x, y, 17.2, 11.2);        // 湖
       const di = d2(x, y, 17.2, 11.2);        // 湖心岛
-      if (dw < 4.3 && di > 1.5) map[y].push(3);      // 水（带岛）
-      else if (ds < 4.6) map[y].push(1);              // 石头
-      else map[y].push(0);                             // 草
+      if (dw < 4.3 && di > 1.5) map[y].push(3);
+      else if (ds < 4.5) map[y].push(1);
+      else map[y].push(0);
     }
   }
+  // 木屋（32x32，占 2x2，solid）
+  for (let y = 1; y <= 2; y++) for (let x = 1; x <= 2; x++) map[y][x] = 4;
 
-  // 矿脉：贴在山体边缘、玩家够得到的地方
-  const spots = [[4,3],[6,4],[3,5],[7,2],[8,5],[5,6],[6,2],[9,4]];
+  const spots = [[8,3],[10,4],[7,5],[11,2],[12,5],[9,6],[10,2],[13,4]];
   oreTotal = 0;
   for (const [x, y] of spots) if (map[y][x] === 1) { map[y][x] = 2; oreTotal++; }
   oreGot = 0;
 
-  // 装饰：撒在草地上
+  // 装饰：撒在草地上（避开房子、出生点）
   const R = rng(99);
   for (let i = 0; i < 70; i++) {
     const x = Math.floor(R() * GW), y = Math.floor(R() * GH);
     if (map[y][x] !== 0) continue;
+    if (x >= 0 && x <= 3 && y >= 0 && y <= 3) continue;      // 房子附近留空
     if (Math.abs(x - 3) <= 1 && Math.abs(y - 12) <= 1) continue;
     const r = R();
     const t = r < 0.14 ? 'tree' : r < 0.3 ? 'bush' : r < 0.44 ? 'mushroom'
@@ -91,17 +96,40 @@ function reset() {
     if (t === 'tree' && (x > GW - 3 || y > GH - 3)) continue;
     decor.push({ x, y, t, v: Math.floor(R() * 2) });
   }
-  player = { x: 3 * TS + 8, y: 12 * TS + 8, dir: 'down', frame: 0, ft: 0, moving: false };
+
+  // 怪物
+  mobs = [
+    { kind: 'slime', x: 13 * TS + 8, y: 6 * TS + 8, f: 0, ft: 0, base: 13 * TS + 8 },
+    { kind: 'slime', x: 3 * TS + 8, y: 9 * TS + 8, f: 0, ft: 0, base: 3 * TS + 8 },
+    { kind: 'bat', x: 15 * TS, y: 2 * TS, f: 0, ft: 0, ph: 0 },
+    { kind: 'bat', x: 19 * TS, y: 3 * TS, f: 0, ft: 0, ph: 1.5 },
+  ];
+
+  // 掉落物（拾取）
+  pickups = [
+    { k: 'ore', x: 14 * TS + 8, y: 13 * TS + 8 },
+    { k: 'wood', x: 5 * TS + 8, y: 13 * TS + 8 },
+    { k: 'herb', x: 21 * TS + 8, y: 6 * TS + 8 },
+    { k: 'ore', x: 11 * TS + 8, y: 10 * TS + 8 },
+  ];
+
+  // 萤火虫
+  flies = [];
+  for (let i = 0; i < 20; i++) {
+    flies.push({ x: (R() * GW) * TS, y: (R() * GH) * TS, ph: R() * 6.28,
+                 sp: 3 + R() * 8, tw: R() * 6.28 });
+  }
+
+  player = { x: 3 * TS + 8, y: 12 * TS + 8, dir: 'down', frame: 0, ft: 0, moving: false, hp: 3 };
   msgEl.textContent = '';
   hud.textContent = '矿石 0 / ' + oreTotal;
-  window.__s = { player, map, decor, get ore() { return oreGot; }, reset };
+  window.__s = { player, map, decor, mobs, pickups, get ore() { return oreGot; }, reset };
 }
 
 function solidCell(x, y) { if (x < 0 || y < 0 || x >= GW || y >= GH) return true; return map[y][x] !== 0; }
 const isStone = (x, y) => (x < 0 || y < 0 || x >= GW || y >= GH) ? false : (map[y][x] === 1 || map[y][x] === 2);
 const isWater = (x, y) => (x < 0 || y < 0 || x >= GW || y >= GH) ? false : (map[y][x] === 3);
 
-// 单元格 4 角位（多数表决）：返回 NW<<3|NE<<2|SW<<1|SE
 function featBits(x, y, isFeat) {
   const c = (gx, gy) => {
     let cnt = 0;
@@ -165,6 +193,29 @@ function step(dt) {
   } else {
     player.frame = 0; player.ft = 0;
   }
+
+  // 怪物动画 + 移动
+  for (const m of mobs) {
+    m.ft += dt;
+    if (m.ft > 0.25) { m.ft = 0; m.f = (m.f + 1) % 2; }
+    if (m.kind === 'slime') {
+      m.x = m.base + Math.sin(elapsed * 0.8 + m.base) * 8;
+    } else if (m.kind === 'bat') {
+      m.ph += dt * 2;
+      m.y += Math.sin(m.ph) * 0.6;
+      m.x += Math.cos(m.ph * 0.7) * 0.4;
+    }
+  }
+
+  // 拾取掉落物
+  pickups = pickups.filter(p => {
+    if (Math.hypot(player.x - p.x, player.y - p.y) < 14) {
+      if (p.k === 'ore') { oreGot++; hud.textContent = '矿石 ' + oreGot + ' / ' + oreTotal; }
+      msgEl.textContent = p.k === 'ore' ? '拾到矿石！' : p.k === 'wood' ? '拾到木材！' : '拾到药草！';
+      return false;
+    }
+    return true;
+  });
 }
 
 const waterFrame = () => W.water_anim[Math.floor(elapsed * 2.5) % 4];
@@ -189,6 +240,8 @@ function drawFloor() {
     }
     if (t === 2) ctx.drawImage(W.ore, x * TS, y * TS);
   }
+  // 木屋
+  ctx.drawImage(W.house, 1 * TS, 1 * TS);
 }
 
 function drawDecor() {
@@ -200,6 +253,16 @@ function drawDecor() {
     if (it.t === 'tree') ctx.drawImage(W.tree, it.x * TS - 8, py - 16);
     else if (it.t === 'flower') ctx.drawImage(W.flowers[it.v], it.x * TS, py);
     else ctx.drawImage(W[it.t], it.x * TS, py);
+  }
+  // 掉落物
+  for (const p of pickups) {
+    ctx.drawImage(W.pickup[p.k], Math.round(p.x - 8) + Math.sin(elapsed * 3 + p.x) * 1.5,
+                  Math.round(p.y - 8 + Math.sin(elapsed * 3 + p.x) * 2));
+  }
+  // 怪物
+  for (const m of mobs) {
+    if (m.kind === 'slime') ctx.drawImage(W.slime[m.f], Math.round(m.x - 8), Math.round(m.y - 12));
+    else ctx.drawImage(W.bat[m.f], Math.round(m.x - 8), Math.round(m.y - 8));
   }
   if (!drewPlayer) drawPlayer();
 }
@@ -215,6 +278,53 @@ function drawPlayer() {
   }
 }
 
+function drawFireflies() {
+  for (const f of flies) {
+    f.ph += 0.02;
+    f.tw += 0.1;
+    const x = f.x + Math.sin(f.ph) * f.sp;
+    const y = f.y + Math.cos(f.ph * 0.7) * f.sp;
+    const a = 0.5 + 0.5 * Math.sin(f.tw);
+    ctx.fillStyle = 'rgba(255,245,170,' + (0.4 + 0.6 * a) + ')';
+    ctx.fillRect(Math.round(x), Math.round(y), 2, 2);
+  }
+}
+
+function drawDusk() {
+  // 暖色覆盖 + 暗角（黄昏氛围）
+  const g = ctx.createRadialGradient(SW / 2, SH / 2, SH * 0.15, SW / 2, SH / 2, SH * 0.8);
+  g.addColorStop(0, 'rgba(0,0,0,0)');
+  g.addColorStop(1, 'rgba(20,12,28,0.55)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, SW, SH);
+  ctx.fillStyle = 'rgba(210,125,44,0.16)';
+  ctx.fillRect(0, 0, SW, SH);
+  // 左上暖光
+  const w = ctx.createRadialGradient(20, 10, 0, 60, 30, SW * 0.5);
+  w.addColorStop(0, 'rgba(218,212,94,0.22)');
+  w.addColorStop(1, 'rgba(218,212,94,0)');
+  ctx.fillStyle = w;
+  ctx.fillRect(0, 0, SW, SH);
+}
+
+function drawUI() {
+  // 顶部 UI 面板
+  ctx.fillStyle = 'rgba(20,12,28,0.75)';
+  ctx.fillRect(4, 4, 120, 20);
+  ctx.strokeStyle = '#442434';
+  ctx.strokeRect(4, 4, 120, 20);
+  for (let i = 0; i < 3; i++) {
+    const h = i < player.hp;
+    ctx.globalAlpha = h ? 1 : 0.25;
+    ctx.drawImage(W.icon_heart, 8 + i * 12, 6);
+    ctx.globalAlpha = 1;
+  }
+  ctx.drawImage(W.icon_gem, 48, 6);
+  ctx.fillStyle = '#DEEED6';
+  ctx.font = '10px monospace';
+  ctx.fillText(oreGot + '/' + oreTotal, 62, 18);
+}
+
 function loop(ts) {
   const dt = Math.min(0.05, (ts - last) / 1000 || 0);
   last = ts; elapsed += dt;
@@ -222,6 +332,9 @@ function loop(ts) {
   ctx.clearRect(0, 0, SW, SH);
   drawFloor();
   drawDecor();
+  drawFireflies();
+  drawDusk();
+  drawUI();
   requestAnimationFrame(loop);
 }
 
