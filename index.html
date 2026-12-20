@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Mining Demo — Pixel Terrain Pack v1</title>
+<style>
+  html,body{margin:0;height:100%;background:#140C1C;color:#DEEED6;
+    font:14px/1.5 "Segoe UI",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;flex-direction:column}
+  canvas{width:768px;height:512px;image-rendering:pixelated;image-rendering:crisp-edges;background:#346524;
+    box-shadow:0 0 0 2px #442434,0 12px 40px rgba(0,0,0,.6)}
+  .bar{margin-top:10px;display:flex;gap:18px;align-items:center;opacity:.9}
+  kbd{background:#442434;border:1px solid #854C30;border-radius:3px;padding:0 5px;font-size:12px}
+  #msg{color:#DAD45E;min-height:20px}
+</style>
+</head>
+<body>
+<canvas id="c" width="384" height="256"></canvas>
+<div class="bar">
+  <span>WASD / 方向键 移动</span><span><kbd>J</kbd> 或 <kbd>空格</kbd> 挖矿</span>
+  <span id="hud">矿石 0</span>
+</div>
+<div id="msg"></div>
+<script>
+const A = {"floor": ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAQ0lEQVR42mPIXaXznxLMQDUDTFJVaG8AuhoQH6cXbl2Jo3MYUM0AUgOT+gaQEqh4YwEkSYxrGEiNe/obQCgcBj4dAABcSj4yaoTaXgAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAQ0lEQVR42mPIXaXznxLMQDUDTFJVaG8AuhoQH6cXbl2Jo3MYUM0AUgOT+gaQEqh4YwEkSYxrGEiNe/obQCgcBj4dAABcSj4yaoTaXgAAAABJRU5ErkJggg=="], "stone": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAO0lEQVR42mMoLUz8TwlmGDVgxBjQOnUhGJNkAEyDn5cfnIaxCRqArBmXzQRdgKwZm81EhwE+zcMkHQAAYLdGMM3i27QAAAAASUVORK5CYII=", "stone2": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAIUlEQVR42mMoLUz8TwlmGDUAtwF+Xn4DbMBoLIwaQAoGAMB8RV2PUhFMAAAAAElFTkSuQmCC", "stone3": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAOUlEQVR42mMoLUz8D8J+Xn7/YWxSMAMlmuEGUIJHDcBjALExg9cFxBhC0AuEDCEqDPAZMpoOqGAAAAmzQ9nk5baVAAAAAElFTkSuQmCC", "edge_n": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAeUlEQVR42mMoLUz8TwlmGDoG5K7SIc8Ak1SV/35efnAaZBCIxmsAzDaYRmwYZgjYgFtX4uCaYbaAMEghjI2MUQyA2YIsCcPYNCMbAMIM6M7CpxHdEBBmQBfEpQHkTWyGMBCygZBLGIhx6sAaQCgcSDKAKBcQG40wDAAVxTMjZztDbwAAAABJRU5ErkJggg==", "edge_s": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAfUlEQVR42mPIXaXznxLMQDUDTFJVaG8AuhoQH6cXbl2JQ1GIjEkKA3RNfl5+KHzKDUB3GjbnlhYmomBkdQzIpqFrBNkG0tA6dSEYIxsCcwkDsqAIjwxYEGYLTCGMhrGRMQO6AMxGmCZ0m4kyAF0zNpsJGoBsEFkuIBYPvAEAz6YyuCz54UYAAAAASUVORK5CYII=", "edge_w": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAd0lEQVR42mMoLUz8jwvnrtL5b5KqAqZxYQaaGuDn5Qc2AJ8heA0AYZgB2AwC8QkaAFKIzzsEDUB2BVleQA4Lsg3AFxtEGSDCI0O6Aa1TF8Kdj8sVOGMBWTOMTXIsIGsGsXF5g4GYGKAoFpA137oSR+fMRCgjgTAAijk03dZCJtUAAAAASUVORK5CYII=", "edge_e": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAfElEQVR42mPIXaXzHxc2SVUB49LCRJyYgZABfl5+xBkAUoxNM9EuQDcA2Qv4XIHTC7euxBHlDeqFATnOx2oATCOMj08zTgPQbW2duhCMiTYAFoggBTDDQDQ27+A0AKYJl814AxFmCEwzWdFIdixg8wpFmYmQQTgDkVhXAADNnjT8uRS7wwAAAABJRU5ErkJggg==", "corner_nw": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAd0lEQVR42mMoLUz8TwlmGFoG3LoSR74Bfl5+/01SVcB07iod0gyAaUbGMEOIMgCkGKYJxgYZCvISSS5ANwBEE+0CbK7Aa0Dr1IVw27G5AmYIAyHNyGx0A0CYAZ+/kTWTbACyQbg0E20ATDMo2og2ADmksdlMNQMAsn43CFMPvN4AAAAASUVORK5CYII=", "corner_ne": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAeklEQVR42mMoLUz8TwlmGDUAuwG5q3TAtJ+XH+kGgDSBDADRJqkqcMNwGoCsAaYJhGHiBF0A0wDThM3W1qkLwRirASDFMAwzCMSGaYCFA8yFeA2AGYKsCZfNOA1ANgTdFUQbgOwdQlGJ1wCiYgGXAejhQbQBMJuJNQAAR7A3s4Zm0Q0AAAAASUVORK5CYII=", "corner_sw": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAd0lEQVR42mMoLUz8jwv7efn9N0lV+Z+7SgcnZsClGaaAbAOQXYDPELwGwAwR4ZHBahCIT9AAQq4h2gBYuKAHLEkG3LoSR5kB2LxDlAGtUxeCMbZoZsCnCWYbjIaxkTEDIc3oNhNlALpmbDYTNADZILJcQCweeAMAp6Q7tWPWIpYAAAAASUVORK5CYII=", "corner_se": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAhklEQVR42mPIXaXzHxc2SVUB49LCRJyYgZABfl5+xBkAUoyuGUaTZQCyF0R4ZEj3wq0rcXADYIaTZAAhjXgNQNZI0AB0ZxLyM4YBoGgCaQTRMIPQo6516kIwxmoAMgc52mAaYIaBaGxpAsMAdM24bMZqADJG1owvNTIQCiSCSZnY0B68BgAAGcw2s8DFD7gAAAAASUVORK5CYII=", "ore": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAYUlEQVR42mNgGJRAhEfmPzZMtMbSwkSsGK9B+DRiMwivAbeuxIExLj7RBsA0IbP9vPwwDcDmfGyuIMkAbAYSbQC67TAM0ozVAEKBSLIBuDTiNQBmCLpiojUTSsZEJ2e6AwBOCQ7EH5ktWwAAAABJRU5ErkJggg==", "rock": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAATUlEQVR42mNgGL5AhEfmPzImWWNpYSIKJsogbBqxGUS2ZryGEGOAn5cfGGMYQIrmgTEAWTNWA/AZQpRmmAHoirFhvGkBPfVhw4MvzwAAyG7b1eoMv9oAAAAASUVORK5CYII=", "tree": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA10lEQVR42mNgGGpAhEfmPyFMU0tzV+kQxFR1DDZL7727RpQYzDEU+Rqf4cRikkMD3deUOoDk0CA2rmniAJAiavkYGZukqoAxQUcQ8j0ljiPoAFoFPdGOGJIOgEUJMVFDMB3QKgRgFuN1AC2DH90BVHEEqbmBoOXElgHkZkOiHTBgwU8LR5BsObUcgc1ioi2nxAG4LCbZAeQ4gqqWk+IIQhaTbTkhRxBjMcWWY2uekeJrqreQkVu7rT4GcOyiYgLGNG2aozsElwPo1jkZdcDIdQAxuWBI9Y4B6vadsnNcCGsAAAAASUVORK5CYII=", "bush": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAUUlEQVR42mNgGJRAhEfmPzZMtObcVTpYMUFD8GkmaAgxmvEaQpEBpGgGYZNUFVRDSDEApHngDIBpxjCAGEPwaoYZgKwIF8abmHAlYbKSNN0AACcOBe68ydxUAAAAAElFTkSuQmCC", "mushroom": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAUUlEQVR42mNgGJ5AhEfmPzZMtOYLbh5YMUFDkDXfe3eNNEPQNeMyAKch+JxOkiuIwUQH5qVVM8FeIVrT4DEA5ldkA8jyOzIGiZFkCNmhTyoAAE27t1UuRjxoAAAAAElFTkSuQmCC", "torch": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAUElEQVR42mNgGLTgUq3OfxgmS/OtK3FwTJIhyJrvvbsGxiQZAjMApplkAyj2AlUCUYRH5n+rjwEYg9gjzQCQBnQDSDIEWTNZroDZiI5plukAGPGK56c4bfAAAAAASUVORK5CYII=", "flowers": ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAR0lEQVR42mNgGL5AhEfmPzImWfMFNw8UTLQhyJpvXYkDY5IModgAir2AbIhJqgrpGqliQO4qHbBmEE22ZpgLKEpIAxcGdAUA6jVevqxhttEAAAAASUVORK5CYII=", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAARklEQVR42mNgGL5AhEfmPzImWfOtK3EomGhDkDVfqtUBY5IModgAir2AbIhJqgrpGqlmAAzkrtIBGwSiyXYFRZoHPgxoDgA8FWWemb/UgwAAAABJRU5ErkJggg=="], "player": {"down": {"idle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAYCAYAAADzoH0MAAAAh0lEQVR42mNgQAMiPDL/8WEGfACkwEXFBC/GaQgxmvEagmzApVUzsWKiDMClGdkQ2hsAC3FkjchitHEBzBBcGg1McnHbjmxAZO05rBhkAAjjtR2XZoKGIAcOIQOwBuTAG4CcC4kxgOyAxBsLyIb4efmBMTIbxmcgBIaJAa0+BmCMzIbxh6EBANuu/qQuuqYAAAAAAElFTkSuQmCC", "walk": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAYCAYAAABKtPtEAAABCElEQVR42u2YvQ3CMBCFPQAlJSUDpMgIVAilZwhGoGQIVmAYChYCuXBkGf/evYttyZausfXed/dkp4hSztrvDt9YqcjS56fjHK0cj2p8jkGOFuEhxuca2PrP6+mtXH0NPmyAkNb2kAyQyocN0Kse2oD5YNk6e086AAq/+wGq3wDjEdJN8y2cfgN8iIE+u97f3tJ6XSl9TT7LIKZFeIjzOQb220zpQ++4Kp9r0Lt+BIC6wrl6qSdE5WMMMt5x6iNWkw8x0GfLeVnLNOvuSfHdPkrY3iFKDbgBcPkjgBFAAwE8LtNaJgB3b4sADKuE/TcEpXlEAFT+CKDVAEr/7CICoIQPa4Cztub/AFzm7c4ReU01AAAAAElFTkSuQmCC"}, "up": {"idle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAYCAYAAADzoH0MAAAAdElEQVR42mNgQAMiPDL/8WEGfACkwEXFBC/GaQgxmvEaMmoAFQwgZMilVTPBGG9aAElG1p7Dig1McsEYr+24NBM0BCQAcx4hA5DVDiIDkHMhMQaQHZB4YwHZED8vPzBGZsP4DITAMDGg1ccAjJHZMP4wNAAAp87FB73J4ukAAAAASUVORK5CYII=", "walk": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAYCAYAAABKtPtEAAAA50lEQVR42mNgQAMiPDL/8WEGPAAk76JighcTY8aA2U+JAcTopYYZNLOfUgOGuv7RABgNgNEAGA0Ampbil1bNBOOBqkUI2U8VA0BykbXnsGIDk1wwJqR/IO2nyAB8eqlhBs3tp8QAEB8WO4T0I6sdNPZTasBQ1z8aANRKwsTqp1UWItd+6hhARD4mVIgNpP1UMQAk5+flB8cwx6KL0cp+dHeQYjdWT5BqAKUBQKn9owEwGgCDIABafQzgGBYA6GL0CACYXaTYjeEJchxPjQAg1/7RABisAUDqyC41AoCcwKeaAygB9LYfAKVrB1pD5CsyAAAAAElFTkSuQmCC"}, "left": {"idle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAYCAYAAADzoH0MAAAAgElEQVR42mNgQAMiPDL/8WEGfACkwEXFBC/GaQgxmvEagmzApVUzsWKiDMClGdkQnAaAMEUGUOwCmhpgYJILpvGmBZBkZO05nBhkCN50gE8zzACshsBCn2wXUGwAcjog2wCKA5EqBiAb5OflB8elhYlgTJTmYWRAq48BBh6mBgAAwtftVtwk9EcAAAAASUVORK5CYII=", "walk": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAYCAYAAABKtPtEAAABCElEQVR42mNgQAMiPDL/8WEGPAAk76JighcTY8aA2U+JAcTopYYZNLOfUgOQ9V9aNRMrJlb/QNhPNQ/g0otsBi0DkFz7qeIBEKY0AAbK/iHvgUGRAoayfpo7wMAkF0wTKsUHyn7KDYCaEVl7DicGmUFuANDafqp4AJ9emH5KzKCp/ZQYACu8BsoDFNtPqQFDXT/VYnDAPECh/dQxgAp5eCDtp4oBQ10/VRzg5+UHxyCx0sLE/yBMqCtLFQ/gcAfMDcS6A6cBxPTHKQkASu0fDYDRABgEAdDqYwDHIDEYm94BgOwOZEx0AJCjmZoBQLbjRwNgAAMA2cPoAcBAAqA0ACgGA+0AetoPAKXKof4lNy8pAAAAAElFTkSuQmCC"}, "right": {"idle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAYCAYAAADzoH0MAAAAd0lEQVR42mNgQAMiPDL/8WEGfACkwEXFBC/GaQgxmvEagmzApVUzsWKiDMClGdkQigzAGZh0cwHBmAApMjDJJd8AkObI2nM4MUHNhAwgyhB8mkHyA2sAxV7AmyMpNgDZID8vPzguLUwEY6I0DyMDWn0MMPAwNQAA3CXpwGUwrsEAAAAASUVORK5CYII=", "walk": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAYCAYAAABKtPtEAAABCklEQVR42mNgQAMiPDL/8WEGPAAk76JighcTY8aA2U+JAcTopYYZNLOfUgOQ9V9aNRMrJlb/QNhPNQ/g0otsBi0DkFz7qeYBQvpx5eWBtn/Ie2DIpIDBqp9yA6BmgNQYmOTS3wMU2k8VA0DiIL2RtedwYnz18EDbT5EBML2E9BNjxoDYTy8PgORxZYGBtJ8qBgx1/XRxAC1jkFL76eIBQoXgQNpPFw8MZv1UcYCflx8cg8RKCxP/gzChrixVPIDDHTA3EOsOnAYQ0x+nJAAotX80AEYDYBAEQKuPARyDxGBsegcAsjuQMdEBQI5magYA2Y4fDYABDABkD6MHAAMJgNIAoBgMtAPoaT8AY4STpspxACIAAAAASUVORK5CYII="}}};
+const TS = 16, GW = 24, GH = 16, SW = GW * TS, SH = GH * TS;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const hud = document.getElementById('hud'), msgEl = document.getElementById('msg');
+ctx.imageSmoothingEnabled = false;
+
+const img = {};
+function load(src) { return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = src; }); }
+const W = { floor: [], stone: null, stone2: null, stone3: null, ore: null, rock: null,
+            tree: null, bush: null, mushroom: null, torch: null, flowers: [], player: {}, edge: {}, corner: {} };
+
+async function boot() {
+  W.floor = await Promise.all(A.floor.map(load));
+  for (const k of ['stone','stone2','stone3','ore','rock','tree','bush','mushroom','torch']) W[k] = await load(A[k]);
+  W.flowers = await Promise.all(A.flowers.map(load));
+  for (const k of ['n','s','w','e']) W.edge[k] = await load(A['edge_' + k]);
+  for (const k of ['nw','ne','sw','se']) W.corner[k] = await load(A['corner_' + k]);
+  for (const d of ['down','up','left','right']) {
+    W.player[d] = { idle: await load(A.player[d].idle), walk: await load(A.player[d].walk) };
+  }
+  reset();
+  requestAnimationFrame(loop);
+}
+
+// ---- 地图：24x16，0=地面 1=石头 2=矿脉；4=树 5=灌木 ----
+let map, decor, oreTotal, oreGot, player, keys = {}, last = 0, elapsed = 0;
+
+function rng(seed) { let s = seed >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+
+function reset() {
+  const R = rng(20261220);
+  map = []; decor = [];
+  for (let y = 0; y < GH; y++) { map.push([]); for (let x = 0; x < GW; x++) map[y].push(1); }
+
+  // 挖几个房间 + 通道（方块渲染，挖掉即消失，所以不需要 autotile blob）
+  function carve(cx, cy, rx, ry) {
+    for (let y = Math.max(1, cy - ry); y <= Math.min(GH - 2, cy + ry); y++)
+      for (let x = Math.max(1, cx - rx); x <= Math.min(GW - 2, cx + rx); x++) map[y][x] = 0;
+  }
+  carve(4, 4, 2, 1); carve(12, 3, 2, 2); carve(19, 5, 2, 1);
+  carve(7, 8, 2, 1); carve(15, 9, 3, 2); carve(5, 12, 3, 1); carve(19, 12, 2, 1);
+  // 通道
+  for (let x = 6; x <= 10; x++) map[4][x] = 0;
+  for (let y = 4; y <= 8; y++) map[y][10] = 0;
+  for (let x = 13; x <= 17; x++) map[3][x] = 0;
+  for (let y = 5; y <= 9; y++) map[y][17] = 0;
+  for (let x = 9; x <= 14; x++) map[8][x] = 0;
+  for (let y = 9; y <= 12; y++) map[y][8] = 0;
+  for (let x = 8; x <= 17; x++) map[12][x] = 0;
+  for (let y = 5; y <= 12; y++) map[y][19] = 0;
+  for (let x = 15; x <= 18; x++) map[9][x] = 0;
+
+  // 矿脉：贴着石头、且靠通道
+  const spots = [[10,2],[16,4],[2,6],[11,7],[13,10],[7,11],[20,9],[3,9]];
+  oreTotal = 0;
+  for (const [x, y] of spots) {
+    if (map[y][x] === 1) { map[y][x] = 2; oreTotal++; }
+  }
+  oreGot = 0;
+
+  // 装饰：地面上随机撒，避开玩家出生点
+  const R2 = rng(99);
+  for (let i = 0; i < 60; i++) {
+    const x = Math.floor(R2() * GW), y = Math.floor(R2() * GH);
+    if (map[y][x] !== 0) continue;
+    if (Math.abs(x - 4) <= 1 && Math.abs(y - 4) <= 1) continue;
+    const r = R2();
+    const t = r < 0.16 ? 'tree' : r < 0.34 ? 'bush' : r < 0.5 ? 'mushroom'
+            : r < 0.62 ? 'rock' : r < 0.78 ? 'flower' : null;
+    if (!t) continue;
+    if (t === 'tree' && (x > GW - 3 || y > GH - 3)) continue;
+    decor.push({ x, y, t, v: Math.floor(R2() * 2) });
+  }
+  // 火把放在房间角落，给矿洞一点人气
+  for (const [x, y] of [[11,2],[6,7],[16,8],[6,11],[18,11]]) {
+    if (map[y][x] === 0) decor.push({ x, y, t: 'torch', v: 0 });
+  }
+
+  player = { x: 4 * TS + 8, y: 4 * TS + 8, dir: 'down', frame: 0, ft: 0, moving: false };
+  msgEl.textContent = '';
+  hud.textContent = '矿石 0 / ' + oreTotal;
+  // 调试钩子：便于外部脚本读取状态（不影响玩法）
+  window.__s = { player, map, decor, get ore() { return oreGot; }, reset };
+}
+
+function isWall(x, y) { if (x < 0 || y < 0 || x >= GW || y >= GH) return true; return map[y][x] !== 0; }
+
+function solid(x, y) {
+  if (x < 0 || y < 0 || x >= GW || y >= GH) return true;
+  return map[y][x] !== 0;
+}
+
+window.addEventListener('keydown', e => {
+  keys[e.key.toLowerCase()] = true;
+  if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())) e.preventDefault();
+  if (e.key === ' ' || e.key.toLowerCase() === 'j') mine();
+  if (e.key.toLowerCase() === 'r') reset();
+});
+window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+function mine() {
+  const d = player.dir;
+  const cx = Math.floor(player.x / TS), cy = Math.floor(player.y / TS);
+  const tx = cx + (d === 'left' ? -1 : d === 'right' ? 1 : 0);
+  const ty = cy + (d === 'up' ? -1 : d === 'down' ? 1 : 0);
+  if (tx < 0 || ty < 0 || tx >= GW || ty >= GH) return;
+  if (map[ty][tx] === 1 || map[ty][tx] === 2) {
+    if (map[ty][tx] === 2) { oreGot++; hud.textContent = '矿石 ' + oreGot + ' / ' + oreTotal; }
+    map[ty][tx] = 0;
+    if (oreGot === oreTotal) msgEl.textContent = '矿脉采空，可以收工了（按 R 重开）';
+  }
+}
+
+const SPEED = 62;
+function step(dt) {
+  let vx = 0, vy = 0;
+  if (keys['a'] || keys['arrowleft']) vx -= 1;
+  if (keys['d'] || keys['arrowright']) vx += 1;
+  if (keys['w'] || keys['arrowup']) vy -= 1;
+  if (keys['s'] || keys['arrowdown']) vy += 1;
+  player.moving = (vx !== 0 || vy !== 0);
+  if (player.moving) {
+    if (Math.abs(vx) > Math.abs(vy)) player.dir = vx < 0 ? 'left' : 'right';
+    else if (vy !== 0) player.dir = vy < 0 ? 'up' : 'down';
+    const len = Math.hypot(vx, vy) || 1;
+    const nx = player.x + vx / len * SPEED * dt;
+    const ny = player.y + vy / len * SPEED * dt;
+    // 脚部碰撞盒 10x8，贴 tile 底边
+    const half = 5, footTop = 8;
+    const test = (px, py) => {
+      const x0 = Math.floor((px - half) / TS), x1 = Math.floor((px + half - 0.01) / TS);
+      const y0 = Math.floor((py - footTop) / TS), y1 = Math.floor((py + 0.01) / TS);
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (solid(x, y)) return true;
+      return false;
+    };
+    if (!test(nx, player.y)) player.x = nx;
+    if (!test(player.x, ny)) player.y = ny;
+    player.ft += dt;
+    if (player.ft > 0.12) { player.ft = 0; player.frame = (player.frame + 1) % 4; }
+  } else {
+    player.frame = 0; player.ft = 0;
+  }
+}
+
+function drawFloor() {
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+    const t = map[y][x];
+    if (t === 0) {
+      // 挨着墙就用该方向的边/角 tile（接缝画在地面这一侧），否则铺地面
+      const n_ = isWall(x, y - 1), s_ = isWall(x, y + 1), w_ = isWall(x - 1, y), e_ = isWall(x + 1, y);
+      let im = null;
+      if (n_ && w_) im = W.corner.nw;
+      else if (n_ && e_) im = W.corner.ne;
+      else if (s_ && w_) im = W.corner.sw;
+      else if (s_ && e_) im = W.corner.se;
+      else if (n_) im = W.edge.n;
+      else if (s_) im = W.edge.s;
+      else if (w_) im = W.edge.w;
+      else if (e_) im = W.edge.e;
+      ctx.drawImage(im || W.floor[(x * 5 + y * 3) % W.floor.length], x * TS, y * TS);
+    } else if (t === 1) {
+      const v = [W.stone, W.stone2, W.stone3][(x * 7 + y * 5) % 3];
+      ctx.drawImage(v, x * TS, y * TS);
+    } else {
+      ctx.drawImage(W.stone, x * TS, y * TS);
+      ctx.drawImage(W.ore, x * TS, y * TS);
+    }
+  }
+}
+
+function drawDecor() {
+  // 简单深度：按 y 排序，玩家插进去
+  const items = decor.slice().sort((a, b) => a.y - b.y);
+  let drewPlayer = false;
+  for (const it of items) {
+    const py = it.y * TS;
+    if (!drewPlayer && py > player.y) { drawPlayer(); drewPlayer = true; }
+    if (it.t === 'tree') ctx.drawImage(W.tree, it.x * TS - 8, py - 16);
+    else if (it.t === 'flower') ctx.drawImage(W.flowers[it.v], it.x * TS, py);
+    else if (it.t === 'rock' || it.t === 'torch' || it.t === 'mushroom' || it.t === 'bush')
+      ctx.drawImage(W[it.t], it.x * TS, py);
+  }
+  if (!drewPlayer) drawPlayer();
+}
+
+function drawPlayer() {
+  const p = W.player[player.dir];
+  const im = player.moving ? p.walk : p.idle;
+  if (player.moving) {
+    const sx = player.frame * 16;
+    ctx.drawImage(im, sx, 0, 16, 24, Math.round(player.x - 8), Math.round(player.y - 23), 16, 24);
+  } else {
+    ctx.drawImage(im, Math.round(player.x - 8), Math.round(player.y - 23));
+  }
+}
+
+function loop(ts) {
+  const dt = Math.min(0.05, (ts - last) / 1000 || 0);
+  last = ts; elapsed += dt;
+  step(dt);
+  ctx.clearRect(0, 0, SW, SH);
+  drawFloor();
+  drawDecor();
+  // 火把闪一下，验证光照方向感
+  ctx.fillStyle = 'rgba(218,212,94,' + (0.05 + 0.03 * Math.sin(elapsed * 6)) + ')';
+  for (const it of decor) if (it.t === 'torch') {
+    ctx.beginPath(); ctx.arc(it.x * TS + 8, it.y * TS + 4, 26, 0, Math.PI * 2); ctx.fill();
+  }
+  requestAnimationFrame(loop);
+}
+
+boot();
+</script>
+</body>
+</html>
